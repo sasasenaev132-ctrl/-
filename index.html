@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>С Новым 2027 годом и Рождеством!</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            night: '#070d1d',
+            gold: '#f3d078',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    :root {
+      --bg-top: #050914;
+      --bg-mid: #0c1830;
+      --bg-bot: #14223d;
+      --gold: #f3d078;
+      --gold-soft: rgba(243, 208, 120, 0.35);
+      --glass: rgba(13, 24, 46, 0.62);
+      --glass-border: rgba(243, 208, 120, 0.22);
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Inter', system-ui, sans-serif;
+      color: #f4f6fb;
+      background: radial-gradient(circle at 50% 0%, #172a52 0%, var(--bg-mid) 45%, var(--bg-top) 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .font-display {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+    }
+
+    /* Слой снегопада */
+    #snow-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Мягкие зимние огни на фоне */
+    .aurora {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(600px 300px at 15% 15%, rgba(243, 208, 120, 0.11), transparent 70%),
+        radial-gradient(700px 380px at 85% 22%, rgba(92, 156, 255, 0.11), transparent 72%),
+        radial-gradient(500px 320px at 50% 85%, rgba(243, 208, 120, 0.08), transparent 70%);
+    }
+
+    .glass-card {
+      background: var(--glass);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+
+    .gold-text {
+      background: linear-gradient(135deg, #fff2c6 0%, #f3d078 48%, #c99738 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .gold-btn {
+      background: linear-gradient(135deg, #f6dc93 0%, #dfa949 100%);
+      color: #131a2b;
+      box-shadow: 0 0 24px rgba(243, 208, 120, 0.25);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    }
+
+    .gold-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 0 34px rgba(243, 208, 120, 0.42);
+      filter: brightness(1.04);
+    }
+
+    .gold-btn:active {
+      transform: translateY(0);
+    }
+
+    /* Гирлянда в шапке */
+    .string-lights {
+      display: flex;
+      justify-content: space-around;
+      align-items: flex-start;
+      padding: 0 1rem;
+      position: relative;
+    }
+
+    .string-lights::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 4px;
+      height: 2px;
+      background: rgba(243, 208, 120, 0.25);
+      border-radius: 999px;
+    }
+
+    .bulb {
+      width: 10px;
+      height: 15px;
+      border-radius: 999px;
+      margin-top: 4px;
+      position: relative;
+      opacity: 0.35;
+      transition: opacity 0.35s ease, box-shadow 0.35s ease, transform 0.35s ease;
+    }
+
+    .lights-on .bulb {
+      opacity: 1;
+      animation: bulbPulse 2.4s ease-in-out infinite;
+    }
+
+    .lights-on .bulb:nth-child(even) {
+      animation-delay: 0.8s;
+    }
+
+    .lights-on .bulb:nth-child(3n) {
+      animation-delay: 1.5s;
+    }
+
+    @keyframes bulbPulse {
+      0%, 100% { transform: scale(1); filter: brightness(1); }
+      50% { transform: scale(1.14); filter: brightness(1.35); }
+    }
+
+    /* Плавное появление тоста */
+    .toast-enter {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body class="relative selection:bg-amber-300/30 selection:text-amber-100">
+  <div class="aurora" aria-hidden="true"></div>
+  <canvas id="snow-canvas" aria-hidden="true"></canvas>
+
+  <!-- Навигация и верхняя гирлянда -->
+  <header class="relative z-10 sticky top-0 border-b border-amber-200/10 bg-[#070d1d]/75 backdrop-blur-md">
+    <div id="top-garland" class="string-lights lights-on max-w-6xl mx-auto" aria-hidden="true"></div>
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <a href="#top" class="flex items-center gap-2.5 text-amber-100 hover:text-amber-300 transition">
+        <span class="inline-flex h-8 w-8 items-center justify-center rounded-full bg-amber-400/15 border border-amber-300/30 text-amber-300">✦</span>
+        <span class="font-display text-xl sm:text-2xl font-semibold tracking-wide">Зима 2026–2027</span>
+      </a>
+
+      <div class="flex items-center gap-2">
+        <button id="audio-toggle" type="button" aria-pressed="false"
+          class="px-3.5 py-2 rounded-full text-xs sm:text-sm font-medium border border-amber-300/30 bg-amber-400/10 text-amber-200 hover:bg-amber-400/20 transition flex items-center gap-2">
+          <span id="audio-icon">♪</span>
+          <span id="audio-label">Мелодия: выкл</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 pt-8 pb-20 space-y-14 sm:space-y-20">
+
+    <!-- Баннер именной открытки (если открыта по ссылке с параметрами) -->
+    <section id="shared-banner" class="hidden glass-card rounded-3xl p-6 sm:p-8 border-amber-300/40">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <p class="text-xs uppercase tracking-[0.2em] text-amber-300/90 mb-1">Персональная открытка</p>
+          <h2 id="shared-greeting-title" class="font-display text-3xl sm:text-4xl font-semibold gold-text"></h2>
+          <p id="shared-greeting-text" class="mt-2 text-slate-200 max-w-2xl leading-relaxed"></p>
+          <p id="shared-greeting-sign" class="mt-3 text-sm italic text-amber-200/90"></p>
+        </div>
+        <button id="clear-shared-btn" type="button"
+          class="self-start sm:self-center px-4 py-2 rounded-full text-xs border border-white/15 text-slate-300 hover:text-white hover:border-amber-300/40 transition">
+          Скрыть открытку
+        </button>
+      </div>
+    </section>
+
+    <!-- Hero-блок -->
+    <section class="text-center space-y-6 pt-2 sm:pt-6">
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-amber-300/25 bg-amber-400/10 text-amber-200 text-xs sm:text-sm tracking-wide">
+        <span>❄</span>
+        <span>26 декабря 2026 · Предпраздничный вечер</span>
+      </div>
+
+      <h1 class="font-display text-5xl sm:text-7xl font-semibold leading-[1.03] tracking-tight gold-text">
+        С Новым 2027 годом<br />и Рождеством!
+      </h1>
+
+      <p class="max-w-2xl mx-auto text-slate-300 text-base sm:text-lg leading-relaxed">
+        Пусть тихий зимний свет наполнит дом теплом, близкие будут рядом, а каждый день нового года принесёт ясные смыслы, вдохновение и добрые перемены.
+      </p>
+
+      <!-- Управление снегопадом -->
+      <div class="flex flex-wrap items-center justify-center gap-2.5 pt-2">
+        <span class="text-xs uppercase tracking-widest text-slate-400 mr-1">Снегопад:</span>
+        <button type="button" data-snow="light" class="snow-btn px-3.5 py-1.5 rounded-full text-xs border border-white/15 bg-white/5 text-slate-200 hover:border-amber-300/40 transition">Лёгкий</button>
+        <button type="button" data-snow="medium" class="snow-btn px-3.5 py-1.5 rounded-full text-xs border border-amber-300/60 bg-amber-400/20 text-amber-100 transition">Средний</button>
+        <button type="button" data-snow="heavy" class="snow-btn px-3.5 py-1.5 rounded-full text-xs border border-white/15 bg-white/5 text-slate-200 hover:border-amber-300/40 transition">Метель</button>
+        <button type="button" data-snow="pause" class="snow-btn px-3.5 py-1.5 rounded-full text-xs border border-white/15 bg-white/5 text-slate-200 hover:border-amber-300/40 transition">Пауза</button>
+      </div>
+    </section>
+
+    <!-- Обратный отсчёт до 1 января 2027 -->
+    <section id="countdown" class="glass-card rounded-3xl p-6 sm:p-10 text-center">
+      <p class="text-xs uppercase tracking-[0.25em] text-amber-300/90 mb-2">До встречи 2027 года</p>
+      <h2 class="font-display text-3xl sm:text-4xl font-semibold text-white mb-7">Обратный отсчёт до 1 января</h2>
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-5 max-w-4xl mx-auto">
+        <div class="rounded-2xl bg-slate-950/55 border border-amber-300/20 p-4 sm:p-6">
+          <div id="cd-days" class="font-display text-4xl sm:text-6xl font-semibold gold-text tabular-nums">00</div>
+          <div class="text-xs sm:text-sm text-slate-400 mt-1">дней</div>
+        </div>
+        <div class="rounded-2xl bg-slate-950/55 border border-amber-300/20 p-4 sm:p-6">
+          <div id="cd-hours" class="font-display text-4xl sm:text-6xl font-semibold gold-text tabular-nums">00</div>
+          <div class="text-xs sm:text-sm text-slate-400 mt-1">часов</div>
+        </div>
+        <div class="rounded-2xl bg-slate-950/55 border border-amber-300/20 p-4 sm:p-6">
+          <div id="cd-minutes" class="font-display text-4xl sm:text-6xl font-semibold gold-text tabular-nums">00</div>
+          <div class="text-xs sm:text-sm text-slate-400 mt-1">минут</div>
+        </div>
+        <div class="rounded-2xl bg-slate-950/55 border border-amber-300/20 p-4 sm:p-6">
+          <div id="cd-seconds" class="font-display text-4xl sm:text-6xl font-semibold gold-text tabular-nums">00</div>
+          <div class="text-xs sm:text-sm text-slate-400 mt-1">секунд</div>
+        </div>
+      </div>
+
+      <p id="cd-note" class="mt-6 text-sm text-slate-300/90">
+        Рождество уже совсем рядом, а до боя курантов остаётся совсем немного времени.
+      </p>
+    </section>
+
+    <!-- Генератор поздравлений (Новый год / Рождество) -->
+    <section id="generator" class="glass-card rounded-3xl p-6 sm:p-9 space-y-6">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div>
+          <p class="text-xs uppercase tracking-[0.2em] text-amber-300/85">Вдохновение</p>
+          <h2 class="font-display text-3xl sm:text-4xl font-semibold text-white">Генератор поздравлений</h2>
+          <p class="text-sm text-slate-300 mt-1">Выберите праздник, адресата и тон — скопируйте готовый текст или перенесите в открытку.</p>
+        </div>
+
+        <!-- Переключатель вкладок: Новый год / Рождество -->
+        <div class="inline-flex rounded-full p-1 bg-slate-950/70 border border-amber-300/25 self-start md:self-auto" role="tablist" aria-label="Раздел праздника">
+          <button type="button" role="tab" aria-selected="true" data-holiday="newyear"
+            class="holiday-tab px-4 py-2 rounded-full text-xs sm:text-sm font-medium bg-amber-400/20 text-amber-100 border border-amber-300/40 transition">
+            Новый год
+          </button>
+          <button type="button" role="tab" aria-selected="false" data-holiday="christmas"
+            class="holiday-tab px-4 py-2 rounded-full text-xs sm:text-sm font-medium text-slate-300 hover:text-amber-100 border border-transparent transition">
+            Рождество
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Кому -->
+        <div>
+          <div class="text-xs uppercase tracking-wider text-slate-400 mb-2">Кому</div>
+          <div class="flex flex-wrap gap-2" role="group" aria-label="Адресат поздравления">
+            <button type="button" data-recipient="friends" class="rec-btn px-3.5 py-2 rounded-full text-xs sm:text-sm border border-amber-300/60 bg-amber-400/20 text-amber-100 transition">Друзьям</button>
+            <button type="button" data-recipient="family" class="rec-btn px-3.5 py-2 rounded-full text-xs sm:text-sm border border-white/15 bg-white/5 text-slate-200 hover:border-amber-300/40 transition">Семье</button>
+            <button type="button" data-recipient="colleagues" class="rec-btn px-3.5 py-2 rounded-full text-xs sm:text-sm border border-white/15 bg-white/5 text-slate-200 hover:border-amber-300/40 transition">Коллегам</button>
+            <button type="button" data-recipient="loved" class="rec-btn px-3.5 py-2 rounded-full text-xs sm:text-sm border border-white/15 bg-white/5 text-slate-200 hover:border-amber-300/40 transition">Любимым</button>
+          </div>
+        </div>
+
+        <!-- Тон -->
+        <div>
+          <div class="text-xs uppercase tracking-wider text-slate-400 mb-2">Тон</div>
+          <div class="flex flex-wrap gap-2" role="group" aria-label="Тон поздравления">
+            <button type="button" data-tone="warm" class="tone-btn px-3.5 py-2 rounded-full text-xs sm:text-sm border border-amber-300/60 bg-amber-400/20 text-amber-100 transition">Тёплый</button>
+            <button type="button" data-tone="poetic" class="tone-btn px-3.5 py-2 rounded-full text-xs sm:text-sm border border-white/15 bg-white/5 text-slate-200 hover:border-amber-300/40 transition">Поэтичный</button>
+            <button type="button" data-tone="short" class="tone-btn px-3.5 py-2 rounded-full text-xs sm:text-sm border border-white/15 bg-white/5 text-slate-200 hover:border-amber-300/40 transition">Короткий</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Текст -->
+      <div class="rounded-2xl bg-slate-950/60 border border-amber-300/20 p-5 sm:p-7 min-h-[170px] flex flex-col justify-between">
+        <p id="greeting-output" class="font-display text-2xl sm:text-[28px] leading-snug text-amber-50"></p>
+        <div class="mt-5 pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
+          <span id="greeting-meta">Новый год · Друзьям · Тёплый</span>
+          <span>Праздничный выпуск</span>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-3">
+        <button id="generate-btn" type="button" class="gold-btn px-5 py-3 rounded-xl text-sm font-semibold">
+          Новое поздравление
+        </button>
+        <button id="copy-greeting-btn" type="button" class="px-5 py-3 rounded-xl text-sm font-medium border border-amber-300/35 bg-white/5 text-amber-100 hover:bg-amber-400/15 transition">
+          Скопировать текст
+        </button>
+        <button id="use-in-card-btn" type="button" class="ml-auto px-4 py-3 rounded-xl text-sm text-slate-300 hover:text-amber-200 transition">
+          Перенести в открытку ↓
+        </button>
+      </div>
+    </section>
+
+    <!-- Конструктор именной открытки -->
+    <section id="card-builder" class="glass-card rounded-3xl p-6 sm:p-9">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <div class="lg:col-span-6 space-y-4">
+          <p class="text-xs uppercase tracking-[0.2em] text-amber-300/85">Персонализация</p>
+          <h2 class="font-display text-3xl sm:text-4xl font-semibold text-white">Создать именную открытку</h2>
+          <p class="text-sm text-slate-300">
+            Укажите имя получателя и подпись — мы сформируем предпросмотр и ссылку, которую можно отправить в мессенджере.
+          </p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+            <div>
+              <label for="recipient-input" class="block text-xs uppercase tracking-wider text-slate-400 mb-1.5">Кому</label>
+              <input id="recipient-input" type="text" maxlength="50" placeholder="Например, Анна"
+                class="w-full rounded-xl bg-slate-950/70 border border-white/15 px-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-300/60" />
+            </div>
+            <div>
+              <label for="sender-input" class="block text-xs uppercase tracking-wider text-slate-400 mb-1.5">От кого</label>
+              <input id="sender-input" type="text" maxlength="50" placeholder="Например, Максим"
+                class="w-full rounded-xl bg-slate-950/70 border border-white/15 px-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-300/60" />
+            </div>
+          </div>
+
+          <div>
+            <label for="custom-message-input" class="block text-xs uppercase tracking-wider text-slate-400 mb-1.5">Текст поздравления</label>
+            <textarea id="custom-message-input" rows="3" maxlength="320"
+              class="w-full rounded-xl bg-slate-950/70 border border-white/15 px-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-300/60"></textarea>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3 pt-1">
+            <button id="copy-link-btn" type="button" class="gold-btn px-5 py-3 rounded-xl text-sm font-semibold">
+              Скопировать ссылку на открытку
+            </button>
+            <button id="reset-card-btn" type="button" class="px-4 py-3 rounded-xl text-sm border border-white/15 text-slate-300 hover:text-white hover:border-amber-300/40 transition">
+              Сбросить
+            </button>
+          </div>
+          <p id="share-link-preview" class="text-xs text-slate-400 break-all pt-1"></p>
+        </div>
+
+        <!-- Предпросмотр открытки -->
+        <div class="lg:col-span-6">
+          <div class="relative rounded-3xl p-7 sm:p-9 border border-amber-300/35 bg-gradient-to-br from-[#16284d] via-[#0d1930] to-[#080f1e] shadow-[0_24px_60px_rgba(0,0,0,0.45)] overflow-hidden">
+            <div class="absolute -right-12 -top-12 h-44 w-44 rounded-full bg-amber-300/15 blur-2xl pointer-events-none"></div>
+            <div class="flex items-center justify-between text-xs uppercase tracking-[0.22em] text-amber-300/90 mb-5">
+              <span>Рождество · 2027</span>
+              <span>✦</span>
+            </div>
+            <p class="text-sm text-amber-200/80 mb-1">Дорогой(ая) <span id="preview-to" class="font-semibold text-amber-100">друг</span>,</p>
+            <p id="preview-msg" class="font-display text-2xl sm:text-3xl leading-snug text-white my-4">
+              Пусть в 2027 году сбудутся самые светлые мечты, а в доме всегда будет тепло и уютно.
+            </p>
+            <div class="pt-4 mt-4 border-t border-amber-200/15 flex items-center justify-between text-sm text-slate-300">
+              <span>С любовью и теплом,</span>
+              <span id="preview-from" class="font-display italic text-xl text-amber-200">ваш близкий человек</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="relative z-10 border-t border-white/10 py-6 text-center text-xs sm:text-sm text-slate-400 px-4">
+    С Новым 2027 годом и Рождеством · Тёплой зимы и светлых дорог
+  </footer>
+
+  <!-- Уведомление (вместо alert) -->
+  <div id="toast" role="status" aria-live="polite"
+    class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-3 transition-all duration-300 rounded-2xl bg-[#101e3b]/95 border border-amber-300/45 px-4 py-3 text-sm text-amber-100 shadow-2xl backdrop-blur-md">
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // --- Утилиты ---
+      const toastEl = document.getElementById('toast');
+      let toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('toast-enter');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.remove('toast-enter');
+        }, 2600);
+      }
+
+      function copyToClipboard(text, successMsg) {
+        try {
+          if (navigator.clipboard && window.isSecureContext) {
+            navigator.clipboard.writeText(text).then(() => showToast(successMsg)).catch(() => fallbackCopy(text, successMsg));
+          } else {
+            fallbackCopy(text, successMsg);
+          }
+        } catch (err) {
+          fallbackCopy(text, successMsg);
+        }
+      }
+
+      function fallbackCopy(text, successMsg) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast(successMsg);
+        } catch (e) {
+          showToast('Не удалось скопировать автоматически');
+        } finally {
+          document.body.removeChild(ta);
+        }
+      }
+
+      // --- Верхняя гирлянда ---
+      const garlandEl = document.getElementById('top-garland');
+      const bulbColors = ['#ffd97d', '#ff7b89', '#7be0ff', '#a8f5b8', '#f9b6ff'];
+      const bulbCount = 18;
+      for (let i = 0; i < bulbCount; i++) {
+        const bulb = document.createElement('span');
+        const color = bulbColors[i % bulbColors.length];
+        bulb.className = 'bulb';
+        bulb.style.backgroundColor = color;
+        bulb.style.boxShadow = `0 0 12px ${color}`;
+        garlandEl.appendChild(bulb);
+      }
+
+      // --- Снегопад на Canvas ---
+      const canvas = document.getElementById('snow-canvas');
+      const ctx = canvas.getContext('2d');
+      let width = 0;
+      let height = 0;
+      let flakes = [];
+      let snowMode = 'medium';
+      const modeConfigs = {
+        light: { count: 55, speed: 0.7, wind: 0.25 },
+        medium: { count: 120, speed: 1.25, wind: 0.45 },
+        heavy: { count: 230, speed: 2.3, wind: 1.15 },
+        pause: { count: 0, speed: 0, wind: 0 },
+      };
+
+      function resizeCanvas() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function createFlake(randomY = true) {
+        return {
+          x: Math.random() * width,
+          y: randomY ? Math.random() * height : -12,
+          r: 1.2 + Math.random() * 2.8,
+          vy: 0.6 + Math.random() * 1.4,
+          drift: Math.random() * Math.PI * 2,
+          alpha: 0.35 + Math.random() * 0.6,
+        };
+      }
+
+      function applySnowMode(mode) {
+        snowMode = mode;
+        document.querySelectorAll('.snow-btn').forEach((btn) => {
+          const active = btn.dataset.snow === mode;
+          btn.classList.toggle('border-amber-300/60', active);
+          btn.classList.toggle('bg-amber-400/20', active);
+          btn.classList.toggle('text-amber-100', active);
+          btn.classList.toggle('border-white/15', !active);
+          btn.classList.toggle('bg-white/5', !active);
+          btn.classList.toggle('text-slate-200', !active);
+        });
+
+        if (mode === 'pause') {
+          flakes = [];
+          ctx.clearRect(0, 0, width, height);
+          return;
+        }
+        const target = modeConfigs[mode].count;
+        if (flakes.length < target) {
+          for (let i = flakes.length; i < target; i++) flakes.push(createFlake(true));
+        } else if (flakes.length > target) {
+          flakes.length = target;
+        }
+      }
+
+      document.querySelectorAll('.snow-btn').forEach((btn) => {
+        btn.addEventListener('click', () => applySnowMode(btn.dataset.snow));
+      });
+
+      resizeCanvas();
+      applySnowMode('medium');
+      window.addEventListener('resize', resizeCanvas);
+
+      function renderSnow() {
+        if (snowMode !== 'pause') {
+          ctx.clearRect(0, 0, width, height);
+          const cfg = modeConfigs[snowMode];
+          for (let i = 0; i < flakes.length; i++) {
+            const f = flakes[i];
+            f.drift += 0.015;
+            f.y += f.vy * cfg.speed;
+            f.x += Math.sin(f.drift) * 0.45 + cfg.wind;
+
+            if (f.y > height + 12) {
+              flakes[i] = createFlake(false);
+            } else if (f.x > width + 14) {
+              f.x = -10;
+            } else if (f.x < -14) {
+              f.x = width + 10;
+            }
+
+            ctx.beginPath();
+            ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(248, 250, 255, ${f.alpha})`;
+            ctx.fill();
+          }
+        }
+        requestAnimationFrame(renderSnow);
+      }
+      requestAnimationFrame(renderSnow);
+
+      // --- Обратный отсчёт до 1 января 2027 ---
+      const targetDate = new Date('2027-01-01T00:00:00').getTime();
+      const cdDays = document.getElementById('cd-days');
+      const cdHours = document.getElementById('cd-hours');
+      const cdMinutes = document.getElementById('cd-minutes');
+      const cdSeconds = document.getElementById('cd-seconds');
+      const cdNote = document.getElementById('cd-note');
+
+      function updateCountdown() {
+        const diff = targetDate - Date.now();
+        if (diff <= 0) {
+          cdDays.textContent = '00';
+          cdHours.textContent = '00';
+          cdMinutes.textContent = '00';
+          cdSeconds.textContent = '00';
+          cdNote.textContent = 'С наступившим 2027 годом! Пусть он будет удивительным.';
+          return;
+        }
+        const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+        const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+        const minutes = Math.floor((diff / (1000 * 60)) % 60);
+        const seconds = Math.floor((diff / 1000) % 60);
+
+        cdDays.textContent = String(days).padStart(2, '0');
+        cdHours.textContent = String(hours).padStart(2, '0');
+        cdMinutes.textContent = String(minutes).padStart(2, '0');
+        cdSeconds.textContent = String(seconds).padStart(2, '0');
+      }
+      updateCountdown();
+      setInterval(updateCountdown, 1000);
+
+      // --- Генератор поздравлений ---
+      const greetings = {
+        newyear: {
+          friends: {
+            warm: [
+              'С Новым 2027 годом! Пусть наша дружба остаётся такой же надёжной, как зимний лёд, а поводов собраться за одним столом будет как можно больше.',
+              'Пусть 2027 год принесёт вам лёгкие дороги, смелые идеи и вечера, после которых хочется сказать: «Как же здорово мы живём!»',
+            ],
+            poetic: [
+              'Под тихий шёпот январского снега пусть откроется чистая страница 2027 года — с ясными горизонтами, верными спутниками и светом в каждом шаге.',
+            ],
+            short: [
+              'С Новым 2027 годом, друзья! Тёплых встреч, лёгких дорог и отличных новостей.',
+            ],
+          },
+          family: {
+            warm: [
+              'С Новым 2027 годом, родные! Пусть в доме всегда будет тепло, здоровье не подводит, а рядом звучат спокойные и добрые голоса.',
+            ],
+            poetic: [
+              'Пусть 2027 год укроет наш дом мягким сиянием, сохранит всё дорогое и принесёт гармонию, которую не тронет время.',
+            ],
+            short: [
+              'С 2027 годом, семья! Здоровья, мира и уюта каждому.',
+            ],
+          },
+          colleagues: {
+            warm: [
+              'С наступающим 2027 годом! Желаю интересных проектов, точных решений, слаженной команды и заслуженного отдыха.',
+            ],
+            poetic: [
+              'Пусть 2027 год станет временем красивых замыслов, смелых шагов и того редкого вдохновения, когда работа приносит радость.',
+            ],
+            short: [
+              'С Новым 2027 годом! Ярких побед и спокойного ритма.',
+            ],
+          },
+          loved: {
+            warm: [
+              'С Новым 2027 годом, моё сердце. Пусть каждый день рядом с тобой будет похож на тихое зимнее чудо, где есть место нежности и мечтам.',
+            ],
+            poetic: [
+              'Когда часы пробьют полночь, я загадаю одно: идти с тобой сквозь 2027 год так же бережно, как под первым снегом.',
+            ],
+            short: [
+              'С 2027 годом, любимый человек. Спасибо, что ты есть.',
+            ],
+          },
+        },
+        christmas: {
+          friends: {
+            warm: [
+              'С светлым Рождеством! Пусть в душе будет тихий покой, а рядом окажутся люди, с которыми легко помолчать и от души посмеяться.',
+            ],
+            poetic: [
+              'Пусть рождественская звезда зажжёт в вашем доме мягкий свет надежды и подарит год, в котором мечты сбываются без спешки.',
+            ],
+            short: [
+              'С Рождеством, друзья! Мира, тепла и добрых чудес.',
+            ],
+          },
+          family: {
+            warm: [
+              'С Рождеством, родные! Спасибо за тепло, которое вы дарите каждый день. Пусть в нашем доме всегда живут любовь и согласие.',
+            ],
+            poetic: [
+              'В рождественскую ночь пусть все расстояния станут короче, а сердца — ближе друг к другу.',
+            ],
+            short: [
+              'Светлого Рождества, семья! Берегите друг друга.',
+            ],
+          },
+          colleagues: {
+            warm: [
+              'С Рождеством! Желаю спокойных праздничных дней, душевного равновесия и новых сил для будущих свершений.',
+            ],
+            poetic: [
+              'Пусть рождественский свет принесёт ясность мыслей и благородное спокойствие перед началом нового рабочего цикла.',
+            ],
+            short: [
+              'С Рождеством! Уюта, отдыха и гармонии.',
+            ],
+          },
+          loved: {
+            warm: [
+              'С Рождеством, мой свет. Пусть в нашем доме всегда будет тепло, а каждый вечер заканчивается тихими объятиями.',
+            ],
+            poetic: [
+              'Под рождественским небом хочется беречь каждую минуту с тобой — как самое хрупкое и драгоценное сокровище.',
+            ],
+            short: [
+              'С Рождеством, любовь моя. Тепла и света нам.',
+            ],
+          },
+        },
+      };
+
+      const holidayLabels = { newyear: 'Новый год', christmas: 'Рождество' };
+      const recipientLabels = {
+        friends: 'Друзьям',
+        family: 'Семье',
+        colleagues: 'Коллегам',
+        loved: 'Любимым',
+      };
+      const toneLabels = { warm: 'Тёплый', poetic: 'Поэтичный', short: 'Короткий' };
+
+      let currentHoliday = 'newyear';
+      let currentRecipient = 'friends';
+      let currentTone = 'warm';
+      let currentIndex = 0;
+
+      const greetingOutput = document.getElementById('greeting-output');
+      const greetingMeta = document.getElementById('greeting-meta');
+
+      function getCurrentList() {
+        return greetings[currentHoliday][currentRecipient][currentTone];
+      }
+
+      function renderGreeting() {
+        const list = getCurrentList();
+        greetingOutput.textContent = list[currentIndex % list.length];
+        greetingMeta.textContent = `${holidayLabels[currentHoliday]} · ${recipientLabels[currentRecipient]} · ${toneLabels[currentTone]}`;
+      }
+
+      function setActiveButtons(selector, predicate) {
+        document.querySelectorAll(selector).forEach((btn) => {
+          const active = predicate(btn);
+          btn.classList.toggle('border-amber-300/60', active);
+          btn.classList.toggle('bg-amber-400/20', active);
+          btn.classList.toggle('text-amber-100', active);
+          btn.classList.toggle('border-white/15', !active);
+          btn.classList.toggle('bg-white/5', !active);
+          btn.classList.toggle('text-slate-200', !active);
+        });
+      }
+
+      document.querySelectorAll('.holiday-tab').forEach((tab) => {
+        tab.addEventListener('click', () => {
+          currentHoliday = tab.dataset.holiday;
+          currentIndex = 0;
+          document.querySelectorAll('.holiday-tab').forEach((t) => {
+            const active = t === tab;
+            t.setAttribute('aria-selected', String(active));
+            t.classList.toggle('bg-amber-400/20', active);
+            t.classList.toggle('text-amber-100', active);
+            t.classList.toggle('border-amber-300/40', active);
+            t.classList.toggle('text-slate-300', !active);
+            t.classList.toggle('border-transparent', !active);
+          });
+          renderGreeting();
+        });
+      });
+
+      document.querySelectorAll('.rec-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          currentRecipient = btn.dataset.recipient;
+          currentIndex = 0;
+          setActiveButtons('.rec-btn', (b) => b === btn);
+          renderGreeting();
+        });
+      });
+
+      document.querySelectorAll('.tone-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          currentTone = btn.dataset.tone;
+          currentIndex = 0;
+          setActiveButtons('.tone-btn', (b) => b === btn);
+          renderGreeting();
+        });
+      });
+
+      document.getElementById('generate-btn').addEventListener('click', () => {
+        const list = getCurrentList();
+        currentIndex = list.length > 1 ? (currentIndex + 1) % list.length : 0;
+        renderGreeting();
+      });
+
+      document.getElementById('copy-greeting-btn').addEventListener('click', () => {
+        copyToClipboard(greetingOutput.textContent, 'Поздравление скопировано');
+      });
+
+      renderGreeting();
+
+      // --- Конструктор именной открытки + localStorage + URL ---
+      const STORAGE_KEY = 'winter_card_2027_draft';
+      const recipientInput = document.getElementById('recipient-input');
+      const senderInput = document.getElementById('sender-input');
+      const customMessageInput = document.getElementById('custom-message-input');
+      const previewTo = document.getElementById('preview-to');
+      const previewFrom = document.getElementById('preview-from');
+      const previewMsg = document.getElementById('preview-msg');
+      const shareLinkPreview = document.getElementById('share-link-preview');
+
+      const defaultMsg = 'Пусть в 2027 году сбудутся самые светлые мечты, а в доме всегда будет тепло и уютно.';
+
+      function loadDraft() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return null;
+          return JSON.parse(raw);
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function saveDraft() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            to: recipientInput.value.trim(),
+            from: senderInput.value.trim(),
+            msg: customMessageInput.value.trim(),
+          }));
+        } catch (e) {}
+      }
+
+      function buildShareUrl() {
+        const url = new URL(window.location.href.split('#')[0]);
+        const to = recipientInput.value.trim();
+        const from = senderInput.value.trim();
+        const msg = customMessageInput.value.trim();
+        url.searchParams.delete('to');
+        url.searchParams.delete('from');
+        url.searchParams.delete('msg');
+        if (to) url.searchParams.set('to', to);
+        if (from) url.searchParams.set('from', from);
+        if (msg && msg !== defaultMsg) url.searchParams.set('msg', msg);
+        return url.toString();
+      }
+
+      function syncCardPreview() {
+        previewTo.textContent = recipientInput.value.trim() || 'друг';
+        previewFrom.textContent = senderInput.value.trim() || 'ваш близкий человек';
+        previewMsg.textContent = customMessageInput.value.trim() || defaultMsg;
+        shareLinkPreview.textContent = `Ссылка: ${buildShareUrl()}`;
+        saveDraft();
+      }
+
+      recipientInput.addEventListener('input', syncCardPreview);
+      senderInput.addEventListener('input', syncCardPreview);
+      customMessageInput.addEventListener('input', syncCardPreview);
+
+      document.getElementById('use-in-card-btn').addEventListener('click', () => {
+        customMessageInput.value = greetingOutput.textContent;
+        syncCardPreview();
+        document.getElementById('card-builder').scrollIntoView({ behavior: 'smooth' });
+        showToast('Текст перенесён в открытку');
+      });
+
+      document.getElementById('copy-link-btn').addEventListener('click', () => {
+        const link = buildShareUrl();
+        copyToClipboard(link, 'Ссылка на открытку скопирована');
+      });
+
+      document.getElementById('reset-card-btn').addEventListener('click', () => {
+        recipientInput.value = '';
+        senderInput.value = '';
+        customMessageInput.value = defaultMsg;
+        try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+        syncCardPreview();
+        showToast('Открытка сброшена');
+      });
+
+      const draft = loadDraft();
+      customMessageInput.value = (draft && draft.msg) || defaultMsg;
+      if (draft && draft.to) recipientInput.value = draft.to;
+      if (draft && draft.from) senderInput.value = draft.from;
+
+      const params = new URLSearchParams(window.location.search);
+      const sharedTo = params.get('to');
+      const sharedFrom = params.get('from');
+      const sharedMsg = params.get('msg');
+
+      if (sharedTo || sharedFrom || sharedMsg) {
+        const banner = document.getElementById('shared-banner');
+        document.getElementById('shared-greeting-title').textContent =
+          sharedTo ? `С праздниками, ${sharedTo}!` : 'Вам отправили открытку';
+        document.getElementById('shared-greeting-text').textContent = sharedMsg || defaultMsg;
+        document.getElementById('shared-greeting-sign').textContent =
+          sharedFrom ? `— ${sharedFrom}` : '';
+        banner.classList.remove('hidden');
+
+        if (sharedTo) recipientInput.value = sharedTo;
+        if (sharedFrom) senderInput.value = sharedFrom;
+        if (sharedMsg) customMessageInput.value = sharedMsg;
+      }
+
+      document.getElementById('clear-shared-btn').addEventListener('click', () => {
+        document.getElementById('shared-banner').classList.add('hidden');
+      });
+
+      syncCardPreview();
+
+      // --- Новогодняя мелодия (Jingle Bells, музыкальная шкатулка на Web Audio API) ---
+      let audioCtx = null;
+      let musicTimer = null;
+      let isPlaying = false;
+
+      const audioToggle = document.getElementById('audio-toggle');
+      const audioLabel = document.getElementById('audio-label');
+      const audioIcon = document.getElementById('audio-icon');
+
+      const melody = [
+        { f: 659.25, d: 0.28 }, { f: 659.25, d: 0.28 }, { f: 659.25, d: 0.56 },
+        { f: 659.25, d: 0.28 }, { f: 659.25, d: 0.28 }, { f: 659.25, d: 0.56 },
+        { f: 659.25, d: 0.28 }, { f: 783.99, d: 0.28 }, { f: 523.25, d: 0.42 }, { f: 587.33, d: 0.14 }, { f: 659.25, d: 0.85 },
+        { f: 698.46, d: 0.28 }, { f: 698.46, d: 0.28 }, { f: 698.46, d: 0.42 }, { f: 698.46, d: 0.14 },
+        { f: 698.46, d: 0.28 }, { f: 659.25, d: 0.28 }, { f: 659.25, d: 0.28 }, { f: 659.25, d: 0.14 }, { f: 659.25, d: 0.14 },
+        { f: 659.25, d: 0.28 }, { f: 587.33, d: 0.28 }, { f: 587.33, d: 0.28 }, { f: 659.25, d: 0.28 }, { f: 587.33, d: 0.56 }, { f: 783.99, d: 0.56 },
+        { f: 659.25, d: 0.28 }, { f: 659.25, d: 0.28 }, { f: 659.25, d: 0.56 },
+        { f: 659.25, d: 0.28 }, { f: 659.25, d: 0.28 }, { f: 659.25, d: 0.56 },
+        { f: 659.25, d: 0.28 }, { f: 783.99, d: 0.28 }, { f: 523.25, d: 0.42 }, { f: 587.33, d: 0.14 }, { f: 659.25, d: 0.85 },
+        { f: 698.46, d: 0.28 }, { f: 698.46, d: 0.28 }, { f: 698.46, d: 0.42 }, { f: 698.46, d: 0.14 },
+        { f: 698.46, d: 0.28 }, { f: 659.25, d: 0.28 }, { f: 659.25, d: 0.28 }, { f: 659.25, d: 0.14 }, { f: 659.25, d: 0.14 },
+        { f: 783.99, d: 0.28 }, { f: 783.99, d: 0.28 }, { f: 698.46, d: 0.28 }, { f: 587.33, d: 0.28 }, { f: 523.25, d: 1.0 },
+      ];
+      let noteIdx = 0;
+
+      function playBellNote(freq, duration) {
+        if (!audioCtx || !isPlaying) return;
+        const now = audioCtx.currentTime;
+
+        const osc = audioCtx.createOscillator();
+        const overtone = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        const overtoneGain = audioCtx.createGain();
+
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now);
+
+        overtone.type = 'triangle';
+        overtone.frequency.setValueAtTime(freq * 2, now);
+
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(0.075, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration + 0.35);
+
+        overtoneGain.gain.setValueAtTime(0.0001, now);
+        overtoneGain.gain.exponentialRampToValueAtTime(0.018, now + 0.01);
+        overtoneGain.gain.exponentialRampToValueAtTime(0.0001, now + duration + 0.15);
+
+        osc.connect(gain);
+        overtone.connect(overtoneGain);
+        gain.connect(audioCtx.destination);
+        overtoneGain.connect(audioCtx.destination);
+
+        osc.start(now);
+        overtone.start(now);
+        osc.stop(now + duration + 0.4);
+        overtone.stop(now + duration + 0.2);
+      }
+
+      function scheduleMelody() {
+        if (!isPlaying) return;
+        const note = melody[noteIdx % melody.length];
+        playBellNote(note.f, note.d);
+        noteIdx++;
+        musicTimer = setTimeout(scheduleMelody, note.d * 1000 + 35);
+      }
+
+      function updateAudioUI() {
+        audioToggle.setAttribute('aria-pressed', String(isPlaying));
+        audioLabel.textContent = isPlaying ? 'Мелодия: вкл' : 'Мелодия: выкл';
+        audioIcon.textContent = isPlaying ? '♫' : '♪';
+        audioToggle.classList.toggle('bg-amber-400/25', isPlaying);
+        audioToggle.classList.toggle('border-amber-300/60', isPlaying);
+      }
+
+      function startMusic() {
+        if (isPlaying) return;
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) {
+          showToast('Браузер не поддерживает Web Audio');
+          return;
+        }
+        if (!audioCtx) audioCtx = new AudioContextClass();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        isPlaying = true;
+        updateAudioUI();
+        scheduleMelody();
+      }
+
+      function stopMusic() {
+        isPlaying = false;
+        clearTimeout(musicTimer);
+        updateAudioUI();
+      }
+
+      audioToggle.addEventListener('click', () => {
+        if (isPlaying) {
+          stopMusic();
+        } else {
+          startMusic();
+        }
+      });
+
+      window.winterCardAudio = { start: startMusic, stop: stopMusic };
+    })();
+  </script>
+</body>
+</html>
